@@ -568,7 +568,7 @@ final class TabDrag: ObservableObject {
                 allowed = sides
             }
             // The side shown keeps a little more room before it lets go.
-            let shown = preview.flatMap { pair(of: $0.targetID, browser: browser) == pair(of: page.id, browser: browser) ? $0.side : nil }
+            let shown = preview.flatMap { self.pair(of: $0.targetID, browser: browser) == self.pair(of: page.id, browser: browser) ? $0.side : nil }
             if let edge = TabDrag.edge(at: point, in: frame, shown: shown,
                                        stacks: TabDrag.stacks(height: frame.height), allowed: allowed) {
                 // Over the same split, the page named is the one shown, so
