@@ -10,7 +10,11 @@ jobs:
           ls -d /Applications/Xcode*.app
           X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "$X"
-          swift --version
+          curl -sSL -o swift.pkg https://download.swift.org/swift-6.3.3-release/xcode/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-osx.pkg
+          sudo installer -pkg swift.pkg -target /
+          ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" /Library/Developer/Toolchains/swift-6.3.3-RELEASE.xctoolchain/Info.plist)
+          echo "TOOLCHAINS=$ID" >> "$GITHUB_ENV"
+          TOOLCHAINS=$ID swift --version
       - name: Build app
         run: |
           SEARCH_ARCH=arm64 ./build.sh > build.log 2>&1 || { grep -E "error:" build.log | grep -v "^ *|" | sort -u | head -40; tail -20 build.log; exit 1; }
