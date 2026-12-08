@@ -2,7 +2,7 @@ name: build
 on: push
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Pick newest Xcode
@@ -17,7 +17,7 @@ jobs:
           swift test --filter ArcToolbarTests 2>&1 | tail -60
       - name: Build app
         run: |
-          ./build.sh > build.log 2>&1 || { grep -E " error: " build.log | head -40; exit 1; }
+          SEARCH_ARCH=arm64 ./build.sh > build.log 2>&1 || { grep -E " error: " build.log | head -40; exit 1; }
           grep -E "(AddressLine|SplitControls|SplitView|PaneStage|TabBar|Prefs|SettingsIndex|App)\.swift:[0-9]+:[0-9]+: warning" build.log | sort -u | head -40 || true
           ls build
       - name: Zip
