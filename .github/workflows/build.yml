@@ -1,0 +1,23 @@
+name: build
+on: push
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          swift --version
+      - name: Test
+        run: swift test --filter ArcToolbarTests 2>&1 | tail -40
+      - name: Build app
+        run: ./build.sh 2>&1 | grep -E "error:|warning: .*(AddressLine|SplitControls|SplitView|PaneStage|TabBar|Prefs|SettingsIndex)" ; ls build
+      - name: Zip
+        run: ditto -c -k --keepParent build/Search.app Search.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Search-app
+          path: Search.zip
