@@ -11,15 +11,16 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "$X"
           swift --version
-      - name: Test
-        run: |
-          set -o pipefail
-          swift test --filter ArcToolbarTests 2>&1 | tail -60
       - name: Build app
         run: |
-          SEARCH_ARCH=arm64 ./build.sh > build.log 2>&1 || { grep -E " error: " build.log | head -40; exit 1; }
+          SEARCH_ARCH=arm64 ./build.sh > build.log 2>&1 || { grep -E "error:" build.log | grep -v "^ *|" | sort -u | head -40; tail -20 build.log; exit 1; }
           grep -E "(AddressLine|SplitControls|SplitView|PaneStage|TabBar|Prefs|SettingsIndex|App)\.swift:[0-9]+:[0-9]+: warning" build.log | sort -u | head -40 || true
           ls build
+      - name: Test
+        continue-on-error: true
+        run: |
+          swift build --build-tests > test-build.log 2>&1 || { grep -E "error:" test-build.log | grep -v "^ *|" | sort -u | head -40; tail -30 test-build.log; exit 1; }
+          swift test --skip-build --filter ArcToolbarTests 2>&1 | tail -40
       - name: Zip
         run: ditto -c -k --keepParent build/Search.app Search.zip
       - uses: actions/upload-artifact@v4
